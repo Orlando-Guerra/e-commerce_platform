@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS items_carrito;
+DROP TABLE IF EXISTS carritos;

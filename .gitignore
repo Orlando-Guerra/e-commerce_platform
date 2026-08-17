@@ -1,0 +1,27 @@
+# Variables de entorno con secretos reales — nunca al repo.
+.env
+.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Go
+backend/ecommerce-api
+backend/*.exe
+backend/*.test
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# E2E (Playwright)
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

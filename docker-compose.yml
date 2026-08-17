@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ecommerce_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecommerce} -d ${POSTGRES_DB:-ecommerce}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Mailpit (Fase 8): un servidor SMTP falso para desarrollo. El backend
+  # le manda correos reales por el protocolo SMTP real, pero Mailpit los
+  # ATRAPA en vez de reenviarlos a un destinatario de verdad — se ven en
+  # su interfaz web (http://localhost:8025), nunca llegan a una bandeja
+  # de entrada real. Así se puede probar el envío de correos sin
+  # necesitar una cuenta de correo real ni arriesgarse a mandarle un
+  # correo de prueba a un cliente de verdad.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: ecommerce_mailpit
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025" # el backend le manda correo aquí
+      - "${MAILPIT_UI_PORT:-8025}:8025" # interfaz web para leerlos
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8025/api/v1/info"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

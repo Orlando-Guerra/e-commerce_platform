@@ -1,0 +1,12 @@
+-- Normaliza los emails ya guardados a minúsculas. A partir de esta
+-- migración, entidades.NuevoUsuario (Go) siempre guarda el email en
+-- minúsculas al crear una cuenta — esto solo pone al día los datos que
+-- ya existían antes de ese cambio, para que la búsqueda de pedidos y el
+-- login sean consistentes con cualquier cuenta, vieja o nueva.
+--
+-- Seguro de correr: se comprobó antes de escribir esta migración que no
+-- hay dos cuentas que solo se diferencien por mayúsculas/minúsculas
+-- (si las hubiera, este UPDATE fallaría por violar
+-- usuarios_email_unico, y habría que resolver el duplicado a mano
+-- primero).
+UPDATE usuarios SET email = LOWER(email) WHERE email <> LOWER(email);
