@@ -23,12 +23,18 @@ export function Layout() {
           </Link>
 
           <nav className="flex items-center gap-2 text-sm font-medium">
-            <Link
-              to="/pedidos/buscar"
-              className="rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            >
-              Buscar pedido
-            </Link>
+            {/* Sin sesión, "Buscar pedido" (por número + email, ver
+                BuscarPedidoPage) es la única forma de consultar un
+                pedido. Con sesión, "Mis pedidos" ya lo cubre todo — no
+                tiene sentido ofrecer ambas opciones a la vez. */}
+            {!usuario && (
+              <Link
+                to="/pedidos/buscar"
+                className="rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              >
+                Buscar pedido
+              </Link>
+            )}
             <Link
               to="/carrito"
               className="relative rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"

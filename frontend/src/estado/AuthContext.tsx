@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { iniciarSesion as iniciarSesionAPI, registrar as registrarAPI } from '../api/auth'
 import type { UsuarioResponse } from '../api/tipos'
 import { useCarritoIdContext } from './CarritoIdContext'
-import { borrarToken, guardarToken, obtenerToken } from './token'
+import { guardarToken, limpiarSesion, obtenerToken } from './token'
 
 interface AuthContextValor {
   usuario: UsuarioResponse | null
@@ -82,8 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function cerrarSesion() {
-    borrarToken()
-    localStorage.removeItem(CLAVE_USUARIO)
+    limpiarSesion()
     setUsuario(null)
     // Sin sesión no hay carrito posible (ver arriba) — se descarta para
     // no dejar un ID guardado que ya nadie puede usar.

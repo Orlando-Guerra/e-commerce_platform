@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Cargando } from '../componentes/Cargando'
 import { MensajeError } from '../componentes/MensajeError'
 import { useAuth } from '../estado/AuthContext'
+import { alertaError, alertaExito } from '../estado/alertas'
 import { formatearPrecio } from '../estado/dinero'
 import { useCarrito } from '../hooks/useCarrito'
 import { useProducto } from '../hooks/useCatalogo'
@@ -16,7 +17,6 @@ export function ProductoDetallePage() {
 
   const [varianteId, setVarianteId] = useState('')
   const [cantidad, setCantidad] = useState(1)
-  const [mensaje, setMensaje] = useState('')
 
   if (isLoading) return <Cargando texto="Cargando producto…" />
   if (isError) return <MensajeError error={error} />
@@ -33,15 +33,14 @@ export function ProductoDetallePage() {
       return
     }
     if (!variante) {
-      setMensaje('Elige una variante primero.')
+      alertaError('Elige una variante primero.')
       return
     }
-    setMensaje('')
     try {
       await agregarItem({ varianteId: variante.id, cantidad })
-      setMensaje('Agregado al carrito.')
+      alertaExito('Agregado al carrito.')
     } catch (err) {
-      setMensaje(err instanceof Error ? err.message : 'No se pudo agregar al carrito.')
+      alertaError(err instanceof Error ? err.message : 'No se pudo agregar al carrito.')
     }
   }
 
@@ -78,8 +77,6 @@ export function ProductoDetallePage() {
 
         {variante && (
           <>
-            <p className="text-2xl font-bold text-slate-900">{formatearPrecio(variante.precio_centavos)}</p>
-
             <label className="flex flex-col gap-1 text-sm font-medium text-slate-600">
               Cantidad
               <input
@@ -87,10 +84,23 @@ export function ProductoDetallePage() {
                 min={1}
                 max={variante.stock_disponible}
                 value={cantidad}
-                onChange={(e) => setCantidad(Math.max(1, Number(e.target.value)))}
+                onChange={(e) =>
+                  setCantidad(Math.min(variante.stock_disponible, Math.max(1, Number(e.target.value))))
+                }
                 className="w-24 rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               />
             </label>
+
+            <div>
+              {cantidad > 1 && (
+                <p className="text-sm text-slate-500">
+                  {formatearPrecio(variante.precio_centavos)} × {cantidad}
+                </p>
+              )}
+              <p className="text-2xl font-bold text-slate-900">
+                {formatearPrecio(variante.precio_centavos * cantidad)}
+              </p>
+            </div>
           </>
         )}
 
@@ -101,8 +111,6 @@ export function ProductoDetallePage() {
         >
           {agregandoItem ? 'Agregando…' : !usuario ? 'Inicia sesión para comprar' : 'Agregar al carrito'}
         </button>
-
-        {mensaje && <p className="text-sm text-slate-600">{mensaje}</p>}
 
         <button
           onClick={() => navigate('/carrito')}

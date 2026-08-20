@@ -1,4 +1,4 @@
-import { obtenerToken } from '../estado/token'
+import { limpiarSesion, obtenerToken } from '../estado/token'
 import type { ErrorResponse } from './tipos'
 
 /**
@@ -57,6 +57,22 @@ async function peticion<T>(ruta: string, opciones: RequestInit = {}): Promise<T>
 
   if (!respuesta.ok) {
     const mensaje = (cuerpo as ErrorResponse | null)?.error ?? `la API respondió ${respuesta.status}`
+
+    // Un 401 en una petición que SÍ mandaba token (a diferencia de, por
+    // ejemplo, un intento de login con la contraseña equivocada, que
+    // también da 401 pero sin token de por medio) significa que la
+    // sesión guardada ya no sirve — expiró (dura 24h, ver
+    // backend/cmd/api/main.go) o el backend cambió de JWT_SECRET. Sin
+    // esto, la app seguía mostrando "sesión iniciada" en el header
+    // mientras cada petición autenticada fallaba en silencio. Se limpia
+    // la sesión y se manda a login con una recarga completa — así
+    // AuthProvider vuelve a arrancar limpio, en vez de tener que
+    // sincronizar su estado desde fuera de React.
+    if (respuesta.status === 401 && token && window.location.pathname !== '/iniciar-sesion') {
+      limpiarSesion()
+      window.location.href = '/iniciar-sesion'
+    }
+
     throw new ErrorAPI(respuesta.status, mensaje)
   }
 

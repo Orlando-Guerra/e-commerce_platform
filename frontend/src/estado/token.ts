@@ -11,6 +11,7 @@
  */
 
 const CLAVE = 'ecommerce_token'
+const CLAVE_USUARIO = 'ecommerce_usuario'
 
 export function obtenerToken(): string | null {
   return localStorage.getItem(CLAVE)
@@ -22,4 +23,16 @@ export function guardarToken(token: string): void {
 
 export function borrarToken(): void {
   localStorage.removeItem(CLAVE)
+}
+
+/**
+ * Borra token + usuario guardados de una sola vez. Se usa al cerrar
+ * sesión manualmente y también cuando el backend rechaza el token por
+ * inválido o expirado (ver cliente.ts) — en ambos casos el estado de
+ * "sesión iniciada" en el navegador deja de ser válido, así que hay que
+ * limpiar las dos claves juntas para no dejar una a medias.
+ */
+export function limpiarSesion(): void {
+  localStorage.removeItem(CLAVE)
+  localStorage.removeItem(CLAVE_USUARIO)
 }

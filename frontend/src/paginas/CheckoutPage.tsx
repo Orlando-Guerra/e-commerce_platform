@@ -5,6 +5,7 @@ import { stripePromise } from '../api/stripe'
 import { MensajeError } from '../componentes/MensajeError'
 import type { DireccionEnvioDTO } from '../api/tipos'
 import { useCarritoIdContext } from '../estado/CarritoIdContext'
+import { PAIS_TELEFONO_POR_DEFECTO, PAISES_TELEFONO } from '../estado/paises'
 import { useCarrito } from '../hooks/useCarrito'
 import { useIniciarCheckout } from '../hooks/useCheckout'
 
@@ -50,6 +51,13 @@ export function CheckoutPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [direccion, setDireccion] = useState<DireccionEnvioDTO>(DIRECCION_VACIA)
+  const [isoPais, setIsoPais] = useState(PAIS_TELEFONO_POR_DEFECTO.iso)
+  const [numeroTelefono, setNumeroTelefono] = useState('')
+
+  function actualizarTelefono(iso: string, numero: string) {
+    const codigo = PAISES_TELEFONO.find((p) => p.iso === iso)?.codigo ?? PAIS_TELEFONO_POR_DEFECTO.codigo
+    setDireccion((actual) => ({ ...actual, telefono: numero ? `${codigo} ${numero}` : '' }))
+  }
 
   async function manejarSubmit(e: FormEvent) {
     e.preventDefault()
@@ -148,11 +156,35 @@ export function CheckoutPage() {
             requerido
           />
         </div>
-        <Campo
-          etiqueta="Teléfono"
-          valor={direccion.telefono}
-          onCambio={(v) => setDireccion({ ...direccion, telefono: v })}
-        />
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-600">
+          Teléfono
+          <div className="flex gap-2">
+            <select
+              value={isoPais}
+              onChange={(e) => {
+                setIsoPais(e.target.value)
+                actualizarTelefono(e.target.value, numeroTelefono)
+              }}
+              className="w-32 shrink-0 rounded-lg border border-slate-300 px-2 py-2 font-normal text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            >
+              {PAISES_TELEFONO.map((pais) => (
+                <option key={pais.iso} value={pais.iso}>
+                  {pais.nombre} ({pais.codigo})
+                </option>
+              ))}
+            </select>
+            <input
+              type="tel"
+              value={numeroTelefono}
+              onChange={(e) => {
+                setNumeroTelefono(e.target.value)
+                actualizarTelefono(isoPais, e.target.value)
+              }}
+              placeholder="4121234567"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            />
+          </div>
+        </label>
 
         {iniciarCheckout.isError && <MensajeError error={iniciarCheckout.error} />}
 
